@@ -8,8 +8,17 @@ const $=s=>document.querySelector(s);
 const nb=s=>s.replace(/(^|[\s(«])(а|в|и|к|о|с|у|я|во|да|до|же|за|из|на|не|ни|но|об|от|по|со|то|без|для|над|под|при|что|как)\s+/gi,'$1$2\u00a0').replace(/(^|[\s(«\u00a0])(а|в|и|к|о|с|у|я|во|до|за|из|на|не|по|со|то|что|как)\s+/gi,'$1$2\u00a0');
 const esc=t=>String(t).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
 const skillText=id=>{const[k,i]=id.split('.'),a=AREAS.find(x=>x.id===k);return a.ic+' '+nb(a.s[i])};
-const val=(a,i)=>st.skills[a.id+'.'+i]||0;
-const count=a=>{let l=0,c=0;a.s.forEach((_,i)=>{const v=val(a,i);if(v===1)l++;if(v===2)c++});return{l,c,n:a.s.length}};
+const ladder=typeof LADDER!=='undefined';
+const STEPS=[['🌱','Ещё не пробовала'],['🤝','Делаю с помощью'],['🔔','Делаю, если напомнят'],['⭐','Делаю сама'],['👑','Могу научить другую']];
+// старые отметки «учусь» и «умею» переносятся на ступеньки один раз
+const prepare=()=>{if(ladder&&!st.steps){st.steps={};for(const[k,v]of Object.entries(st.skills))st.steps[k]=v===2?4:2}};
+prepare();
+const marks=()=>ladder?st.steps:st.skills;
+const isCan=v=>ladder?v>=4:v===2;
+const isLearn=v=>ladder?v===2||v===3:v===1;
+const word=ladder?'сама':'умею';
+const val=(a,i)=>marks()[a.id+'.'+i]||0;
+const count=a=>{let l=0,c=0;a.s.forEach((_,i)=>{const v=val(a,i);if(isLearn(v))l++;if(isCan(v))c++});return{l,c,n:a.s.length}};
 
 const smallScreen=matchMedia('(max-width: 939px)');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,7 +43,7 @@ function drawWheel(){
     const radius=k=>hub+(edge-hub)*k/n;
     const [x,y]=point(159,start+step/2);
     return `<g class="sector" tabindex="0" role="button" data-a="${a.id}" aria-pressed="${active}"
-       aria-label="${a.t}, умею ${c} из ${n}, учусь ${l}" fill="${a.c}">
+       aria-label="${a.t}, ${word} ${c} из ${n}, учусь ${l}" fill="${a.c}">
       <path d="${arc(hub,edge)}" opacity=".21"/>
       ${l?`<path d="${arc(radius(c),radius(c+l))}" opacity=".56"/>`:''}
       ${c?`<path d="${arc(hub,radius(c))}"/>`:''}
@@ -48,7 +57,7 @@ function drawWheel(){
   $('#wheel').innerHTML=pieces.join('')+`<g pointer-events="none" text-anchor="middle">
     ${rings.join('')}<circle r="52" fill="#fff"/>
     <text y="7" font-size="42" font-weight="1000" fill="#5823ac">${total}</text>
-    <text y="28" font-size="17" font-weight="900" fill="#655084">умею</text>
+    <text y="28" font-size="17" font-weight="900" fill="#655084">${word}</text>
   </g>`;
 }
 
@@ -56,7 +65,7 @@ function drawLegend(){
   $('#legend').innerHTML=AREAS.map(a=>{
     const {c,n}=count(a);
     return `<button type="button" class="tab" style="--c:${a.c}" data-a="${a.id}" aria-pressed="${st.tab===a.id}">
-      ${sticker(a)}<span>${a.t}<small>${c===n?'🏆 ':''}умею ${c} из ${n}</small></span></button>`;
+      ${sticker(a)}<span>${a.t}<small>${c===n?'🏆 ':''}${word} ${c} из ${n}</small></span></button>`;
   }).join('');
 }
 
@@ -66,6 +75,11 @@ function winText(a){
 }
 function skillRow(a,s,i){
   const id=a.id+'.'+i, v=val(a,i);
+  if(ladder)return `<li class="skill step">
+    <span class="number" aria-hidden="true">${i+1}</span><span>${nb(s)}</span>
+    <div class="marks ladder" role="group" aria-label="Насколько умею: ${s}">${STEPS.map(([icon,full],k)=>
+      `<button type="button" class="mark rung r${k+1}" data-id="${id}" data-v="${k+1}" aria-pressed="${v===k+1}" aria-label="${full}: ${s}"><b aria-hidden="true">${icon}</b></button>`).join('')}
+    </div>${v?`<p class="said">${STEPS[v-1][0]} ${STEPS[v-1][1]}</p>`:''}</li>`;
   return `<li class="skill">
     <span class="number" aria-hidden="true">${i+1}</span><span>${nb(s)}</span>
     <div class="marks">
@@ -84,7 +98,8 @@ function drawAreas(){
           <div class="track"><div style="width:${100*c/n}%"></div></div>
         </div>
       </div>
-      <p class="hint">Нажми «Учусь» или «Умею». Ещё раз — чтобы убрать.</p>
+      ${ladder?`<p class="hint">На какой ты ступеньке? Выбери одну. Ещё раз — чтобы убрать.</p>
+      <ul class="steps">${STEPS.map(([icon,full])=>`<li>${icon} ${full}</li>`).join('')}</ul>`:'<p class="hint">Нажми «Учусь» или «Умею». Ещё раз — чтобы убрать.</p>'}
       <ol>${a.s.map((s,i)=>skillRow(a,s,i)).join('')}</ol>
       ${c===n?`<p class="win">${esc(winText(a))}</p>`:''}
       ${personal?`<label class="reward">🎁 Моя награда за эту сферу<input data-reward="${a.id}" maxlength="80" autocomplete="off" placeholder="Придумайте вместе с мамой" value="${esc(st.rewards[a.id]||'')}"></label>`:''}
@@ -96,13 +111,14 @@ function drawSummary(){
   if(personal)drawGoals();
   const now=[];
   AREAS.forEach(a=>a.s.forEach((s,i)=>{
-    if(val(a,i)!==1)return;
+    const v=val(a,i);
+    if(ladder?!(v>=1&&v<=3):v!==1)return;
     const id=a.id+'.'+i,on=personal&&st.goals.some(g=>g.id===id);
     const choose=personal?`<button type="button" class="pickg" data-goal="${id}" aria-pressed="${on}"${!on&&st.goals.length>1?' disabled':''}>${on?'✓ цель':'в цели'}</button>`:'';
-    now.push(`<li><span>${a.ic}</span><span>${nb(s)}</span>${choose}</li>`);
+    now.push(`<li><span>${a.ic}</span><span>${nb(s)}${ladder?' '+STEPS[v-1][0]:''}</span>${choose}</li>`);
   }));
-  $('#now').innerHTML=now.join('')||`<li>${nb('Пока пусто. Нажми «учусь» у того, что хочешь освоить.')}</li>`;
-  if(!Object.keys(st.skills).length){
+  $('#now').innerHTML=now.join('')||`<li>${nb(ladder?'Пока пусто. Отметь свою ступеньку у умений.':'Пока пусто. Нажми «учусь» у того, что хочешь освоить.')}</li>`;
+  if(!Object.keys(marks()).length){
     $('#weak').innerHTML=`<p>${nb('Сначала отметь, что уже умеешь, и здесь появится подсказка.')}</p>`;
     return;
   }
@@ -118,7 +134,7 @@ function drawGoals(){
     <div class="row"><span>${skillText(g.id)}<br><small>${g.done.length===30?'🏆 ':''}отмечено ${g.done.length} из 30</small></span>
       <button type="button" class="del" data-del="${g.id}">убрать</button></div>
     <div class="days">${Array.from({length:30},(_,i)=>`<button type="button" class="day" data-g="${g.id}" data-d="${i+1}" aria-label="День ${i+1}, ${skillText(g.id)}" aria-pressed="${g.done.includes(i+1)}">${i+1}</button>`).join('')}</div>
-  </div>`).join('')||`<p>${nb('Отметь умение словом «учусь», а потом нажми «в цели» в списке ниже.')}</p>`;
+  </div>`).join('')||`<p>${nb(ladder?'Выбери умение в списке «Сейчас учусь» и нажми «в цели».':'Отметь умение словом «учусь», а потом нажми «в цели» в списке ниже.')}</p>`;
 }
 
 const hobbyIcons=['💃','🏊‍♀️','🏐','🎭','🎤','🎹','🎨','🏺','🧵','🧁','♟️','💻','🤖','🎬','📚','📔','🌿','🐾'];
@@ -181,12 +197,12 @@ function celebrate(target,message,grand=false){
 
 function markSkill(button){
   const {id,v}=button.dataset;
-  const remove=st.skills[id]===+v;
-  if(remove)delete st.skills[id];else st.skills[id]=+v;
+  const store=marks(),remove=store[id]===+v;
+  if(remove)delete store[id];else store[id]=+v;
   save();drawWheel();drawLegend();drawAreas();drawSummary();
   const next=$(`.mark[data-id="${id}"][data-v="${v}"]`);
   next.focus({preventScroll:true});
-  if(!remove&&v==='2'){
+  if(!remove&&isCan(+v)){
     const area=AREAS.find(a=>a.id===st.tab);
     const {c,n}=count(area);
     const full=c===n;
@@ -259,7 +275,7 @@ $('#print').onclick=()=>print();
 $('#reset').onclick=()=>{
   if(!confirm('Стереть все отметки на этом устройстве?'))return;
   st=initialState();
-  save();render();
+  prepare();save();render();
   $('#cheer').textContent='';
 };
 $('#phrases').innerHTML=PHRASES.map(([q,a])=>`<details><summary>${nb(q)}</summary><p>${nb(a)}</p></details>`).join('');

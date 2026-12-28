@@ -118,7 +118,7 @@ h1{
 .progress strong{flex:none;background:#fffe;padding:5px 13px;border-radius:30px;font-size:15px;font-weight:900}
 .track{height:11px;background:#fffe;margin-top:12px;border-radius:9px;box-shadow:inset 0 2px 2px #53354712}
 .track div{height:100%;border-radius:9px;background:color-mix(in srgb,var(--c) 86%,#521642)}
-.area>ol,.area>.hint,.reward,.win{margin:0 calc(var(--pad) - 4px)}
+.area>ol,.area>.hint,.area>.steps,.reward,.win{margin:0 calc(var(--pad) - 4px)}
 .area>.hint{padding:17px 0 12px;font-size:15px}
 .skill{
   display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);
@@ -141,6 +141,19 @@ h1{
 .mark[aria-pressed=true]{background:var(--solid);border-color:var(--solid);color:#482700;box-shadow:inset 0 3px 2px #441f6120}
 .can[aria-pressed=true]{color:white}
 .area ol{padding-bottom:8px}
+.steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0 0 12px;font-size:14px;font-weight:800}
+.steps li{padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 10%,white)}
+.skill.step{flex-wrap:wrap}
+.marks.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;margin:0;gap:5px}
+.marks.ladder .mark{min-width:0;min-height:50px;padding:0;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.rung b{font-size:24px;line-height:1}
+.said{width:100%;text-align:center;font-size:14px;font-weight:900}
+.r1{--label:#584b73;--light:#f4f1fa;--stroke:#d9d1ea;--solid:#d5caef}
+.r2{--label:#854208;--light:#fff7d9;--stroke:#ffe08a;--solid:#ffd54a}
+.r3{--label:#8a3d00;--light:#ffeedd;--stroke:#ffc491;--solid:#ffa552}
+.r4{--label:#006955;--light:#dcfaf1;--stroke:#79e2bd;--solid:#008568}
+.r5{--label:#5823ac;--light:#efe6ff;--stroke:#c4a6ff;--solid:#7236d6}
+.mark.r4[aria-pressed=true],.mark.r5[aria-pressed=true]{color:white}
 .reward{display:block;padding:16px 0 22px;font-weight:900;border-top:1px solid var(--line)}
 .reward input{font-size:16px;font-weight:700;display:block;margin-top:9px;padding:11px 15px;width:100%}
 .win{padding:14px;border-radius:16px;background:#fff0ae;font-weight:900;overflow-wrap:anywhere;margin-bottom:14px}
@@ -241,6 +254,8 @@ footer{text-align:center;margin-top:26px;color:var(--soft);font-size:15px}
   .hint,.area>.hint{font-size:15px;line-height:1.4}
   .skill{display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:17px}
   .marks{grid-column:2;display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .marks.ladder{grid-column:1/-1;gap:4px}
+  .said{grid-column:1/-1}
   .mark{min-width:0;font-size:16px;padding:0 3px}
   .chips{gap:7px}
   .chip,.act{font-size:15px;padding:6px 10px}
