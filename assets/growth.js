@@ -155,7 +155,7 @@ function drawQuiz(){
   $('#score').textContent=`Отвечено ${all.filter(x=>x.a!==undefined).length} из ${SITUATIONS.length} · заданий сделано ${all.filter(x=>x.done).length}`;
   $('#situations').innerHTML=SITUATIONS.map(([q,options,tip,task],i)=>{
     const mine=st.quiz[i]||{};
-    return `<div class="sit">
+    return `${i===8?'<p class="level">🔥 Вопросы посложнее</p>':''}<div class="sit">
       <h3>${i+1}. ${nb(q)}</h3>
       <div class="opts" role="group" aria-label="${q}">${options.map((o,k)=>
         `<button type="button" class="opt" data-quiz="${i}" data-opt="${k}" aria-pressed="${mine.a===k}">${nb(o)}</button>`).join('')}</div>
