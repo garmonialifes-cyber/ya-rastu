@@ -149,16 +149,18 @@ function drawHobbies(){
 
 function drawQuiz(){
   if(typeof SITUATIONS==='undefined')return;
+  // прежний ответ «не знаю» считаем неотвеченным
+  SITUATIONS.forEach(([,options],i)=>{if(st.quiz[i]?.a>=options.length)delete st.quiz[i].a});
   const all=Object.values(st.quiz);
   $('#score').textContent=`Отвечено ${all.filter(x=>x.a!==undefined).length} из ${SITUATIONS.length} · заданий сделано ${all.filter(x=>x.done).length}`;
   $('#situations').innerHTML=SITUATIONS.map(([q,options,tip,task],i)=>{
     const mine=st.quiz[i]||{};
     return `<div class="sit">
       <h3>${i+1}. ${nb(q)}</h3>
-      <div class="opts" role="group" aria-label="${q}">${[...options,'Не знаю'].map((o,k)=>
+      <div class="opts" role="group" aria-label="${q}">${options.map((o,k)=>
         `<button type="button" class="opt" data-quiz="${i}" data-opt="${k}" aria-pressed="${mine.a===k}">${nb(o)}</button>`).join('')}</div>
       ${mine.a===undefined?'':`<div class="tip">
-        <p>${mine.a===options.length?'Здорово, что честно! ':''}💡 ${nb(tip)}</p>
+        <p>💡 ${nb(tip)}</p>
         <p><b>Задание:</b> ${nb(task)}</p>
         <button type="button" class="task" data-task="${i}" aria-pressed="${!!mine.done}">${mine.done?'✓ Сделала':'Отметить: сделала'}</button>
       </div>`}
