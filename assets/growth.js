@@ -132,8 +132,8 @@ function drawSummary(){
 function drawGoals(){
   $('#goals').innerHTML=st.goals.map(g=>`<div class="goal">
     <div class="row"><span>${skillText(g.id)}<br><small>${g.done.length===30?'🏆 ':''}отмечено ${g.done.length} из 30</small></span>
-      <button type="button" class="del" data-del="${g.id}">убрать</button></div>
-    <div class="days">${Array.from({length:30},(_,i)=>`<button type="button" class="day" data-g="${g.id}" data-d="${i+1}" aria-label="День ${i+1}, ${skillText(g.id)}" aria-pressed="${g.done.includes(i+1)}">${i+1}</button>`).join('')}</div>
+      <button type="button" class="del" data-del="${esc(g.id)}">убрать</button></div>
+    <div class="days">${Array.from({length:30},(_,i)=>`<button type="button" class="day" data-g="${esc(g.id)}" data-d="${i+1}" aria-label="День ${i+1}, ${skillText(g.id)}" aria-pressed="${g.done.includes(i+1)}">${i+1}</button>`).join('')}</div>
   </div>`).join('')||`<p>${nb(ladder?'Выбери умение в списке «Сейчас учусь» и нажми «в цели».':'Отметь умение словом «учусь», а потом нажми «в цели» в списке ниже.')}</p>`;
 }
 
@@ -143,7 +143,7 @@ else hobbyIcons.splice(1,0,'🤸‍♀️');
 function drawHobbies(){
   $('#hobbies').innerHTML=HOBBIES.map((h,i)=>{
     const v=st.hobbies[h]||0;
-    return `<button type="button" class="chip" data-h="${h}" data-v="${v}" aria-label="${h}: ${['не отмечено','хочу попробовать','люблю'][v]}">${v===2?'♥':v===1?'★':hobbyIcons[i]} ${h}</button>`;
+    return `<button type="button" class="chip" data-h="${h}" data-v="${esc(v)}" aria-label="${h}: ${['не отмечено','хочу попробовать','люблю'][v]}">${v===2?'♥':v===1?'★':hobbyIcons[i]} ${h}</button>`;
   }).join('');
 }
 

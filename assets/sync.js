@@ -9,7 +9,7 @@
   const bar=$('#sync'), footnote=$('footer p'), localNote=footnote.textContent;
 
   const readLink=()=>{try{return JSON.parse(localStorage.getItem(STORE))}catch(e){return null}};
-  let link=readLink(), busy=false, again=false, timer, status='', asking=false, waiting=false, opened=false;
+  let link=readLink(), busy=false, again=false, timer, status='', asking=false, waiting=false, opened=false, offer=null;
 
   const remember=()=>{try{link?localStorage.setItem(STORE,JSON.stringify(link)):localStorage.removeItem(STORE)}catch(e){}};
   const fragment=()=>/^#k=([\w-]{43})$/.exec(location.hash)?.[1];
@@ -53,6 +53,34 @@
       }
     }
     return out;
+  }
+  // присланное по ссылке могло быть составлено кем угодно: берём только знакомые поля нужного вида
+  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+  const int=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max?v:undefined;
+  const text=(v,n)=>typeof v==='string'?v.slice(0,n):undefined;
+  const bool=v=>typeof v==='boolean'?v:undefined;
+  const skill=id=>{const m=/^([a-z]+)\.(0|[1-9]\d?)$/.exec(id);return Boolean(m&&AREAS.find(a=>a.id===m[1])?.s[+m[2]])};
+  const only=(source,ok,make)=>Object.fromEntries(Object.entries(obj(source)).filter(([k])=>ok(k)).map(([k,v])=>[k,make(v)]).filter(([,v])=>v!==undefined));
+  const defined=o=>only(o,()=>true,v=>v);
+  // пустая после проверки запись не должна затирать ответ, который уже есть на устройстве
+  const some=o=>Object.keys(o).length?o:undefined;
+  const answer=v=>{const e=obj(v);return some(defined({a:int(e.a,0,9),own:text(e.own,300),why:text(e.why,300),later:text(e.later,300),twist:text(e.twist,300),
+    told:bool(e.told),open:bool(e.open),done:bool(e.done),v:int(e.v,1,9)}))};
+  const week=v=>{const w=obj(v);return some(defined({learn:text(w.learn,1000),watch:text(w.watch,1000),help:text(w.help,1000),
+    proud:text(w.proud,1000),hard:text(w.hard,1000),result:int(w.result,0,2)}))};
+  function clean(raw){
+    const d=obj(raw);
+    return defined({
+      name:text(d.name,30),
+      skills:d.skills&&only(d.skills,skill,v=>int(v,1,2)),
+      steps:d.steps&&only(d.steps,skill,v=>int(v,1,5)),
+      hobbies:d.hobbies&&only(d.hobbies,k=>HOBBIES.includes(k),v=>int(v,0,2)),
+      rewards:d.rewards&&only(d.rewards,k=>AREAS.some(a=>a.id===k),v=>text(v,80)),
+      quiz:d.quiz&&only(d.quiz,k=>/^(0|[1-9]\d{0,2})$/.test(k),answer),
+      weeks:d.weeks&&only(d.weeks,k=>/^\d{4}-\d\d-\d\d$/.test(k),week),
+      goals:Array.isArray(d.goals)?d.goals.filter(g=>skill(obj(g).id)).slice(0,2)
+        .map(g=>({id:g.id,done:[...new Set((Array.isArray(g.done)?g.done:[]).filter(n=>int(n,1,30)))]})):undefined
+    });
   }
   // без имени и текстов: только номера выбранных вариантов и ступенек
   const stats=data=>({
@@ -104,7 +132,7 @@
         if(link!==mine)return;
         if(got.code===404){forget('Копия на сервере удалена. Ответы остались на этом устройстве.');return}
         if(got.code!==200)throw new Error(got.code);
-        const server=await unseal(mine.s,got.data.blob);
+        const server=clean(await unseal(mine.s,got.data.blob));
         if(link!==mine)return;
         // на новом устройстве нет «прошлой отправки»: ответы с сервера важнее здешних
         let merged;
@@ -153,8 +181,7 @@
     }
   }
 
-  async function share(){
-    const url=location.href;
+  async function share(url=location.href){
     try{
       if(navigator.share&&matchMedia('(pointer: coarse)').matches){await navigator.share({title:'Я умничка',url});return}
       await navigator.clipboard.writeText(url);show('🔗 Ссылка скопирована');
@@ -172,11 +199,24 @@
     }catch(e){show('Не получилось удалить: нет связи с сервером. Попробуй ещё раз.')}
   }
 
+  // чужую ссылку молча не открываем: всё написанное по ней увидит тот, кто её прислал
+  const answered=()=>Object.keys(st.quiz||{}).length+Object.keys(st.weeks||{}).length+Object.keys(st.steps||{}).length>0;
+  function accept(){
+    link={s:offer,replace:Boolean(link)};offer=null;remember();setFragment(link.s);
+    status='Загружаю ответы…';draw();sync();
+  }
+  function decline(){offer=null;setFragment(link?.s);status='';draw()}
+
   function draw(){
     window.resetText=link?'Стереть все ответы и отметки? Они сотрутся и на сервере, на всех устройствах.':'';
     footnote.textContent=link?'Ответы сохраняются на этом устройстве и на сервере в России. Имя и тексты там зашифрованы.':localNote;
     const note=`<p class="sync-status" id="sync-status" role="status">${status}</p>`;
-    if(link)bar.innerHTML=`<details${opened?' open':''}><summary><span id="sync-status" role="status">${status||'☁️ Ответы сохраняются'}</span><span class="sync-more">Моя ссылка</span></summary>
+    if(offer)bar.innerHTML=`<p class="sync-title">👨‍👩‍👧 Это личная ссылка. Открыть по ней ответы?</p>
+      <p class="hint">Открывайте только свою ссылку: всё, что здесь потом напишут, увидит тот, у кого она есть.${link?' Сейчас здесь открыта другая ссылка: сначала сохраните её, иначе отсюда она пропадёт.':answered()?' Ответы, которые уже есть на этом устройстве, добавятся к ответам по ссылке.':''}</p>
+      <label class="consent"><input type="checkbox" id="sync-consent"><span>Это наша ссылка. Разрешаю сохранять имя и ответы моего ребёнка на сервере в России. <a href="privacy.html" target="_blank" rel="noopener">Что сохраняется</a></span></label>
+      <div class="sync-actions"><button type="button" class="act" id="sync-accept" disabled>Открыть ответы</button>
+      <button type="button" class="sync-quiet" id="sync-decline">Не открывать</button>${link?'<button type="button" class="sync-quiet" id="sync-old">Сохранить прежнюю ссылку</button>':''}</div>${note}`;
+    else if(link)bar.innerHTML=`<details${opened?' open':''}><summary><span id="sync-status" role="status">${status||'☁️ Ответы сохраняются'}</span><span class="sync-more">Моя ссылка</span></summary>
       <div class="sync-box"><p class="hint">Открой эту ссылку на другом телефоне или компьютере, и ответы будут там. Никому не пересылай: кто откроет, тот увидит ответы.</p>
       <div class="sync-actions"><button type="button" class="act" id="sync-share">🔗 Сохранить ссылку</button>
       <button type="button" class="sync-quiet" id="sync-remove">Удалить мои данные</button></div></div></details>`;
@@ -193,25 +233,27 @@
     if(id==='sync-cancel'){asking=false;status='';draw()}
     if(id==='sync-create')create();
     if(id==='sync-share')share();
+    if(id==='sync-accept')accept();
+    if(id==='sync-decline')decline();
+    if(id==='sync-old')share(location.origin+location.pathname+'#k='+link.s);
     if(id==='sync-remove')remove();
   });
   bar.addEventListener('toggle',e=>{opened=e.target.open},true);
-  bar.addEventListener('change',e=>{if(e.target.id==='sync-consent')$('#sync-create').disabled=!e.target.checked});
+  bar.addEventListener('change',e=>{if(e.target.id==='sync-consent')($('#sync-create')||$('#sync-accept')).disabled=!e.target.checked});
 
   // открыли по личной ссылке
   function join(){
     const secret=fragment();
-    if(secret&&secret!==link?.s){
-      link={s:secret,replace:Boolean(link)};remember();
-      status='Загружаю твои ответы…';
-    }else if(link&&!secret)setFragment(link.s);
+    offer=secret&&secret!==link?.s?secret:null;
+    if(link&&!secret)setFragment(link.s);
   }
+  const showOffer=()=>{if(offer)bar.scrollIntoView({block:'center'})};
 
   window.onSave=()=>{if(link?.base&&!same(snapshot(),link.base))later()};
-  addEventListener('hashchange',()=>{join();draw();sync()});
+  addEventListener('hashchange',()=>{join();draw();showOffer();sync()});
   addEventListener('online',()=>sync());
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();else if(link?.base&&!same(snapshot(),link.base))sync()});
   document.addEventListener('focusout',()=>setTimeout(()=>{if(waiting)repaint()},300));
 
-  join();draw();sync();
+  join();draw();showOffer();sync();
 })();
