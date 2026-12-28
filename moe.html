@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Моё колесо умений</title>
+<meta name="description" content="Отмечай, что уже умеешь и чему учишься: уход за собой, дом, учёба, этикет и не только.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌷</text></svg>">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:title" content="Моё колесо умений">
+<meta property="og:description" content="Отмечай, что уже умеешь и чему учишься: уход за собой, дом, учёба, этикет и не только.">
+<meta property="og:image" content="https://garmonialifes-cyber.github.io/ya-rastu/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b2b4a;--soft:#776785;--bg:#fff7f3;--card:#fff;--line:#f0dfe4;--berry:#c2417a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 10% 0,#ffe3ee 0,transparent 40%),radial-gradient(circle at 100% 10%,#e6e4ff 0,transparent 40%),var(--bg);color:var(--ink);font:500 17px/1.45 Nunito,ui-rounded,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+header{text-align:center;margin:8px 0 20px}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0 0 8px;font-weight:900;color:var(--berry)}
+header p{margin:0 auto;max-width:520px;color:var(--soft);font-size:18px}
+.name{margin-top:14px;font-family:inherit;font-weight:700;font-size:17px;text-align:center;border:2px solid var(--line);border-radius:99px;padding:10px 18px;width:min(280px,100%);background:#fff;color:var(--ink)}
+.cols{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:0 10px 30px rgba(120,60,110,.07)}
+h2{font-size:24px;font-weight:900;margin:0 0 6px;line-height:1.2}
+.hint{color:var(--soft);font-size:15px;margin:0 0 12px}
+#wheel{display:block;width:100%;max-width:430px;margin:0 auto}
+.sector{cursor:pointer;outline:none}
+.sector .base{transition:opacity .15s}
+.sector:hover .base{opacity:.28}
+.sector:focus-visible .base{stroke:var(--ink);stroke-width:2}
+.sector.on .base{opacity:.3}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+button{font-family:inherit;cursor:pointer;color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tab{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:8px 10px;font-weight:700;font-size:15px;line-height:1.2;min-height:54px}
+.tab:hover{border-color:var(--c)}
+.tab:active{transform:scale(.97)}
+.tab[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 13%,#fff)}
+.tab i{font-style:normal;font-size:22px}
+.tab small{display:block;color:var(--soft);font-weight:500;font-size:13px}
+.area{display:none}
+.area.on{display:block}
+.area h2{display:flex;gap:10px;align-items:center}
+ul{list-style:none;margin:0;padding:0}
+.skill{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.skill span{flex:1 1 210px}
+.marks{display:flex;gap:6px;margin-left:auto}
+.mark{border:2px solid var(--line);background:#fff;border-radius:99px;padding:0 13px;min-height:44px;font-weight:700;font-size:15px}
+.mark:hover{border-color:var(--c)}
+.mark:active{transform:scale(.95)}
+.mark.learn[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,#fff)}
+.mark.can[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.block{margin-top:18px}
+.two{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.now li{padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+.weak{display:flex;flex-direction:column;gap:8px}
+.weak button{text-align:left;border:0;border-radius:16px;padding:12px 14px;font-weight:700;font-size:16px;background:color-mix(in srgb,var(--c) 15%,#fff)}
+.weak button:hover{background:color-mix(in srgb,var(--c) 28%,#fff)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:0 15px;min-height:44px;font-weight:700;font-size:16px}
+.chip:hover{border-color:var(--berry)}
+.chip:active{transform:scale(.95)}
+.chip[data-v="1"]{background:#fff0c9;border-color:#e3b530}
+.chip[data-v="2"]{background:var(--berry);border-color:var(--berry);color:#fff}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:700;padding:9px 0;border-radius:8px}
+summary:hover{color:var(--berry)}
+details p{margin:0 0 10px;padding:12px 14px;background:#f5f0ff;border-radius:14px}
+.goal{border-top:1px solid var(--line);padding:12px 0}
+.goal-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:700}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:10px}
+.day{aspect-ratio:1;border:2px solid var(--line);background:#fff;border-radius:50%;font-weight:700;font-size:14px;padding:0}
+.day:hover,.pickg:hover,.del:hover,.reward input:hover{border-color:var(--berry)}
+.day:active,.pickg:active,.del:active{transform:scale(.93)}
+.day[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff}
+.pickg,.del{border:2px solid var(--line);background:#fff;border-radius:99px;padding:0 12px;min-height:44px;font-weight:700;font-size:14px;flex:none}
+.pickg[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.pickg:disabled{opacity:.45;cursor:default}
+.now li span:nth-child(2){flex:1}
+.reward{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:block;font-weight:700}
+.reward input{display:block;width:100%;margin-top:8px;border:2px solid var(--line);border-radius:16px;padding:11px 14px;font:inherit;font-weight:500;color:var(--ink)}
+.win{margin:12px 0 0;padding:14px;border-radius:16px;background:#fff0c9;font-weight:700}
+footer{text-align:center;margin-top:24px;color:var(--soft);font-size:15px}
+.act{border:2px solid var(--line);background:#fff;border-radius:99px;padding:10px 18px;font-weight:700;font-size:15px;margin:0 4px 8px}
+.act:hover{border-color:var(--berry)}
+.act:active{transform:scale(.97)}
+@media print{
+  body{background:#fff;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cols{display:block}
+  .card{box-shadow:none;break-inside:avoid;margin-bottom:12px}
+  .legend,.name,footer,.hint,#extra{display:none}
+  .area{display:block}
+  .skill{padding:5px 0}
+  .mark{min-height:28px;font-size:12px}
+  #wheel{max-width:340px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Я расту</h1>
+    <p>Отмечай, что уже умеешь и&nbsp;чему учишься. Колесо раскрашивается вместе с&nbsp;тобой.</p>
+    <input class="name" id="name" placeholder="Как тебя зовут?" aria-label="Как тебя зовут?" maxlength="30" autocomplete="off">
+    <noscript><p>Чтобы ставить галочки, открой страницу в&nbsp;браузере: Safari или Chrome.</p></noscript>
+  </header>
+
+  <div class="cols">
+    <section class="card">
+      <h2>Моё колесо</h2>
+      <p class="hint">Яркий цвет значит «умею», светлый значит «учусь».</p>
+      <svg id="wheel" viewBox="-200 -200 400 400" role="group" aria-label="Колесо умений"></svg>
+      <div class="legend" id="legend"></div>
+    </section>
+    <section class="card" id="areas" aria-live="polite"></section>
+  </div>
+
+  <div id="extra">
+    <section class="card block">
+      <h2>Мои 2 цели на месяц</h2>
+      <p class="hint">Получилось сегодня? Закрась один кружок. Всего их 30.</p>
+      <div id="goals"></div>
+    </section>
+
+    <div class="two block">
+      <section class="card">
+        <h2>Сейчас учусь</h2>
+        <p class="hint">Выбери из них 2 цели на месяц.</p>
+        <ul class="now" id="now"></ul>
+      </section>
+      <section class="card">
+        <h2>Что подтянуть</h2>
+        <p class="hint">Здесь колесо пока закрашено меньше всего.</p>
+        <div class="weak" id="weak"></div>
+      </section>
+    </div>
+
+    <section class="card block">
+      <h2>Мои увлечения</h2>
+      <p class="hint">Нажми один раз: «хочу попробовать» (жёлтый). Ещё раз: «люблю» (малиновый). Третий раз убирает отметку.</p>
+      <div class="chips" id="hobbies"></div>
+    </section>
+
+    <section class="card block">
+      <h2>Что сказать, если…</h2>
+      <div id="phrases"></div>
+    </section>
+  </div>
+
+  <footer>
+    <button class="act" id="print" type="button">Распечатать</button>
+    <button class="act" id="reset" type="button">Начать заново</button>
+    <p>Отметки сохраняются только на этом устройстве, в&nbsp;этом браузере.</p>
+  </footer>
+</div>
+
+<script>
+const AREAS=[
+ {id:'care',ic:'🪞',t:'Уход за собой',c:'#d9567f',s:['Сама принимаю душ и мою волосы','Расчёсываюсь и делаю хвост или косу','Чищу зубы утром и вечером','Слежу за ногтями и меняю бельё','Выбираю одежду по погоде и готовлю с вечера','Знаю, как меняется тело и что такое месячные','Ложусь вовремя и высыпаюсь','Своё полотенце и расчёску никому не даю','Завтракаю и пью воду','Говорю взрослым, если что-то болит']},
+ {id:'home',ic:'🏡',t:'По дому',c:'#d9702f',s:['Заправляю кровать','Убираю свою комнату','Мою посуду или загружаю посудомойку','Вытираю стол и выношу мусор','Запускаю стирку и складываю вещи','Готовлю простое блюдо','Пришиваю пуговицу','Поливаю цветы или кормлю питомца','Накрываю на стол','Вытираю пыль и пылесошу']},
+ {id:'study',ic:'📚',t:'Учёба',c:'#4a6fd4',s:['Читаю 20 минут каждый день','Пересказываю прочитанное своими словами','Знаю таблицу умножения','Сама сажусь за уроки','Собираю портфель','Планирую свой день по часам','Учу английские слова','Проверяю, правда ли то, что нашла в интернете','Спрашиваю, если что-то не поняла','Не списываю готовое, а разбираюсь сама']},
+ {id:'manners',ic:'🎀',t:'Этикет',c:'#8a58c8',s:['Здороваюсь первой со старшими','Говорю «благодарю», «пожалуйста», «извините»','Не перебиваю','Ем с ножом и вилкой, пользуюсь салфеткой','Не беру телефон за стол','Стучу, перед тем как войти','В театре выключаю звук и не шепчусь','Спрашиваю подругу, перед тем как выложить фото','Уступаю место пожилым и придерживаю дверь','Благодарю за подарок и угощение']},
+ {id:'heart',ic:'💗',t:'Характер и дружба',c:'#1f9a8c',s:['Умею сказать «нет»','Прошу о помощи, когда трудно','Извиняюсь, когда неправа','Говорю, что чувствую','Умею проигрывать и не злиться на всех','Довожу начатое до конца','Заступаюсь за того, кого дразнят','Умею успокоиться, когда злюсь','Мирюсь первой после ссоры','Держу слово']},
+ {id:'safety',ic:'🛡️',t:'Безопасность',c:'#cf4747',s:['Знаю наизусть телефоны родителей','Знаю свой домашний адрес','Знаю, что 112 — телефон помощи','Никуда не ухожу без разрешения','Не открываю дверь незнакомым','Не отправляю чужим свои фото и адрес','Рассказываю родителям, если что-то неприятно или просят хранить секрет','Перехожу дорогу без телефона и наушников','Знаю, что делать, если потерялась','При пожаре не прячусь, а выхожу и зову на помощь']},
+ {id:'money',ic:'🐷',t:'Деньги',c:'#a87a0c',s:['Знаю, сколько стоят хлеб и молоко','Считаю сдачу','Думаю, перед тем как потратить','Откладываю на свою мечту','Сравниваю цены','Возвращаю то, что взяла в долг','Знаю, что деньги зарабатывают трудом','Отличаю «хочу» от «нужно»','Замечаю, на что трачу карманные','Никому не называю код от карты']},
+ {id:'gym',ic:'🤸‍♀️',t:'Гимнастика',c:'#c23c8c',s:['Прихожу на тренировку вовремя','Сама собираю сумку и предметы','Делаю гладкий пучок','Разминаюсь перед растяжкой','Тянусь дома аккуратно и без боли','Слежу за осанкой','Отрабатываю упражнения с предметом','Помню свою композицию под музыку','Слушаю тренера и пробую ещё раз','Не ругаю себя, если уронила предмет']},
+ {id:'skate',ic:'⛸️',t:'Коньки и спорт',c:'#2588b8',s:['Сама надеваю и шнурую коньки','Одеваюсь тепло и беру перчатки','Умею безопасно падать и вставать','Умею тормозить','Еду на одной ноге','Еду спиной вперёд','Вытираю лезвия и надеваю чехлы','Не выхожу на лёд пруда или реки','Делаю зарядку','Отдыхаю, когда устала']},
+ {id:'craft',ic:'✂️',t:'Творчество',c:'#3f8c38',s:['Придумываю свои идеи','Пробую новую технику','Аккуратно работаю с ножницами и клеем','Готовлю всё нужное заранее','Убираю за собой рабочее место','Довожу поделку до конца','Делаю подарки своими руками','Умею шить простыми стежками','Храню и показываю лучшие работы','Не расстраиваюсь, если вышло не как на картинке']}
+];
+const HOBBIES=['Художественная гимнастика','Коньки','Поделки','Танцы','Плавание','Командные игры','Театр','Пение','Музыка','Рисование','Лепка','Шитьё','Кулинария','Шахматы','Программирование','Роботы','Монтаж видео','Чтение','Свой дневник','Природа и опыты','Животные'];
+const PHRASES=[
+ ['на тренировке не получается','«Покажите, пожалуйста, ещё раз». Ошибаться нормально, пробую снова.'],
+ ['я волнуюсь перед выступлением','Делаю медленный вдох и длинный выдох. Волноваться нормально.'],
+ ['меня обижают','«Мне это не нравится, перестань». Если не помогло, иду к взрослому.'],
+ ['зовут делать то, чего не хочется','«Нет, я не буду».'],
+ ['я не согласна со взрослым','«Я думаю по-другому, можно объясню?»'],
+ ['я проиграла','«Поздравляю!» Расстроиться можно, это нормально.'],
+ ['я что-то сломала или ошиблась','«Это сделала я. Как исправить?»'],
+ ['подругу дразнят','Не смеюсь вместе со всеми, встаю рядом или зову взрослого.'],
+ ['угощают тем, что не нравится','«Благодарю, я это не буду».']
+];
+
+const KEY='yarastu-moe-v1';
+let st={name:'',skills:{},hobbies:{'Художественная гимнастика':2,'Коньки':2,'Поделки':2},tab:'gym',goals:[],rewards:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+// ссылка вида ?imya=Маша сразу подставляет имя, в самой странице оно не хранится
+const fromLink=new URLSearchParams(location.search).get('imya');
+if(fromLink&&!st.name){st.name=fromLink.slice(0,30);save()}
+const $=s=>document.querySelector(s);
+const nb=s=>s.replace(/(^|[\s(«])(а|в|и|к|о|с|у|я|во|да|до|же|за|из|на|не|ни|но|об|от|по|со|то|без|для|над|под|при|что|как)\s+/gi,'$1$2\u00a0').replace(/(^|[\s(«\u00a0])(а|в|и|к|о|с|у|я|во|до|за|из|на|не|по|со|то|что|как)\s+/gi,'$1$2\u00a0');
+const esc=t=>String(t).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
+const skillText=id=>{const[k,i]=id.split('.'),a=AREAS.find(x=>x.id===k);return a.ic+' '+nb(a.s[i])};
+const val=(a,i)=>st.skills[a.id+'.'+i]||0;
+const count=a=>{let l=0,c=0;a.s.forEach((_,i)=>{const v=val(a,i);if(v===1)l++;if(v===2)c++});return{l,c,n:a.s.length}};
+
+const R=150,R0=36;
+const pt=(r,d)=>[r*Math.cos(d*Math.PI/180),r*Math.sin(d*Math.PI/180)].map(x=>x.toFixed(2)).join(' ');
+const wedge=(r,a0,a1)=>`M${pt(R0,a0)} L${pt(r,a0)} A${r} ${r} 0 0 1 ${pt(r,a1)} L${pt(R0,a1)} A${R0} ${R0} 0 0 0 ${pt(R0,a0)}Z`;
+
+function drawWheel(){
+  const step=360/AREAS.length;
+  let total=0,html='';
+  AREAS.forEach((a,i)=>{
+    const{l,c,n}=count(a);total+=c;
+    const a0=-90+i*step+1,a1=a0+step-2,mid=(a0+a1)/2;
+    const rr=k=>R0+(R-R0)*k/n;
+    const [x,y]=pt(R+26,mid).split(' ');
+    html+=`<g class="sector${st.tab===a.id?' on':''}" data-a="${a.id}" tabindex="0" role="button" aria-label="${a.t}: умею ${c} из ${n}">
+      <path class="base" d="${wedge(R,a0,a1)}" fill="${a.c}" opacity=".13"/>
+      ${l+c?`<path d="${wedge(rr(l+c),a0,a1)}" fill="${a.c}" opacity=".38"/>`:''}
+      ${c?`<path d="${wedge(rr(c),a0,a1)}" fill="${a.c}"/>`:''}
+      <text x="${x}" y="${y}" font-size="28" text-anchor="middle" dominant-baseline="central">${a.ic}</text></g>`;
+  });
+  [.25,.5,.75,1].forEach(k=>html+=`<circle r="${R0+(R-R0)*k}" fill="none" stroke="#3b2b4a" stroke-opacity=".12" pointer-events="none"/>`);
+  html+=`<circle r="${R0-3}" fill="#fff" stroke="#f0dfe4"/><text y="-5" text-anchor="middle" font-size="24" font-weight="900" fill="#3b2b4a">${total}</text><text y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#776785">умею</text>`;
+  $('#wheel').innerHTML=html;
+}
+
+function drawLegend(){
+  $('#legend').innerHTML=AREAS.map(a=>{const{c,n}=count(a);return `<button type="button" class="tab" style="--c:${a.c}" data-a="${a.id}" aria-pressed="${st.tab===a.id}"><i>${a.ic}</i><span>${a.t}<small>умею ${c} из ${n}</small></span></button>`}).join('');
+}
+
+function drawAreas(){
+  $('#areas').innerHTML=AREAS.map(a=>`<div class="area${st.tab===a.id?' on':''}" style="--c:${a.c}"><h2><span>${a.ic}</span>${a.t}</h2><p class="hint">${nb('Нажимай «учусь» или «умею». Нажми ещё раз, чтобы убрать.')}</p><ul>${a.s.map((s,i)=>{const id=a.id+'.'+i,v=val(a,i);return `<li class="skill"><span>${nb(s)}</span><div class="marks"><button type="button" class="mark learn" data-id="${id}" data-v="1" aria-pressed="${v===1}" aria-label="Учусь: ${s}">учусь</button><button type="button" class="mark can" data-id="${id}" data-v="2" aria-pressed="${v===2}" aria-label="Умею: ${s}">✓ умею</button></div></li>`}).join('')}</ul>${count(a).c===a.s.length?`<p class="win">🎉 Сфера закрашена! ${st.rewards[a.id]?'Моя награда: '+esc(st.rewards[a.id]):'Пора выбрать награду.'}</p>`:''}<label class="reward">🎁 Моя награда за эту сферу<input data-reward="${a.id}" maxlength="80" autocomplete="off" placeholder="Придумайте вместе с мамой" value="${esc(st.rewards[a.id]||'')}"></label></div>`).join('');
+}
+
+function drawSummary(){
+  drawGoals();
+  const now=[];
+  AREAS.forEach(a=>a.s.forEach((s,i)=>{if(val(a,i)===1){const id=a.id+'.'+i,on=st.goals.some(g=>g.id===id);now.push(`<li><span>${a.ic}</span><span>${nb(s)}</span><button type="button" class="pickg" data-goal="${id}" aria-pressed="${on}"${!on&&st.goals.length>1?' disabled':''}>${on?'✓ цель':'в цели'}</button></li>`)}}));
+  $('#now').innerHTML=now.join('')||`<li>${nb('Пока пусто. Нажми «учусь» у того, что хочешь освоить.')}</li>`;
+  const marked=Object.keys(st.skills).length;
+  if(!marked){$('#weak').innerHTML=`<p>${nb('Сначала отметь, что уже умеешь, и здесь появится подсказка.')}</p>`;return}
+  const low=AREAS.map(a=>{const{l,c,n}=count(a);return{a,p:(c+l/2)/n,left:n-c}}).filter(x=>x.left).sort((x,y)=>x.p-y.p).slice(0,2);
+  $('#weak').innerHTML=low.map(x=>`<button type="button" style="--c:${x.a.c}" data-a="${x.a.id}" data-go="1">${x.a.ic} ${x.a.t}</button>`).join('')||'<p>🌟 Всё колесо закрашено. Ты умница!</p>';
+}
+
+function drawGoals(){
+  $('#goals').innerHTML=st.goals.map(g=>`<div class="goal"><div class="goal-top"><span>${skillText(g.id)}<br><small>отмечено ${g.done.length} из 30</small></span><button type="button" class="del" data-del="${g.id}">убрать</button></div><div class="days">${Array.from({length:30},(_,i)=>`<button type="button" class="day" data-g="${g.id}" data-d="${i+1}" aria-pressed="${g.done.includes(i+1)}">${i+1}</button>`).join('')}</div></div>`).join('')||`<p>${nb('Отметь умение словом «учусь», а потом нажми «в цели» в списке ниже.')}</p>`;
+}
+
+function drawHobbies(){
+  $('#hobbies').innerHTML=HOBBIES.map(h=>{const v=st.hobbies[h]||0;return `<button type="button" class="chip" data-h="${h}" data-v="${v}" aria-label="${h}: ${['не отмечено','хочу попробовать','люблю'][v]}">${v===2?'♥ ':v===1?'★ ':''}${h}</button>`}).join('');
+}
+
+function title(){const n=st.name.trim();$('#title').textContent=n?`${n}, ты растёшь!`:'Я расту'}
+function render(){drawWheel();drawLegend();drawAreas();drawSummary();drawHobbies();title()}
+
+function pick(id,go){
+  st.tab=id;save();drawWheel();drawLegend();drawAreas();
+  if(go||innerWidth<860)$('#areas').scrollIntoView({block:'start'});
+}
+
+document.addEventListener('input',e=>{const r=e.target.dataset.reward;if(r){st.rewards[r]=e.target.value;save()}});
+document.addEventListener('click',e=>{
+  const pg=e.target.closest('.pickg');
+  if(pg){const id=pg.dataset.goal,i=st.goals.findIndex(g=>g.id===id);if(i>=0){if(!st.goals[i].done.length||confirm('Убрать цель и её кружки?'))st.goals.splice(i,1)}else if(st.goals.length<2)st.goals.push({id,done:[]});save();drawSummary();return}
+  const del=e.target.closest('.del');
+  if(del){if(confirm('Убрать цель и её кружки?')){st.goals=st.goals.filter(g=>g.id!==del.dataset.del);save();drawSummary()}return}
+  const day=e.target.closest('.day');
+  if(day){const{g,d}=day.dataset,goal=st.goals.find(x=>x.id===g),n=+d;goal.done=goal.done.includes(n)?goal.done.filter(x=>x!==n):[...goal.done,n];save();drawGoals();$(`.day[data-g="${g}"][data-d="${d}"]`).focus({preventScroll:true});return}
+  const m=e.target.closest('.mark');
+  if(m){
+    const{id,v}=m.dataset,cur=st.skills[id];
+    if(cur===+v)delete st.skills[id];else st.skills[id]=+v;
+    save();drawWheel();drawLegend();drawAreas();drawSummary();
+    $(`.mark[data-id="${id}"][data-v="${v}"]`).focus({preventScroll:true});return;
+  }
+  const h=e.target.closest('.chip');
+  if(h){const k=h.dataset.h;st.hobbies[k]=((st.hobbies[k]||0)+1)%3;save();drawHobbies();$(`.chip[data-h="${k}"]`).focus({preventScroll:true});return}
+  const a=e.target.closest('[data-a]');
+  if(a)pick(a.dataset.a,a.dataset.go);
+});
+$('#wheel').addEventListener('keydown',e=>{
+  const s=e.target.closest('.sector');
+  if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(s.dataset.a)}
+});
+$('#name').value=st.name;
+$('#name').addEventListener('input',e=>{st.name=e.target.value;save();title()});
+$('#print').onclick=()=>print();
+$('#reset').onclick=()=>{if(confirm('Стереть все отметки на этом устройстве?')){st={name:'',skills:{},hobbies:{'Художественная гимнастика':2,'Коньки':2,'Поделки':2},tab:'gym',goals:[],rewards:{}};save();$('#name').value='';render()}};
+$('#phrases').innerHTML=PHRASES.map(([q,a])=>`<details><summary>${nb(q)}</summary><p>${nb(a)}</p></details>`).join('');
+render();
+</script>
+</body>
+</html>
