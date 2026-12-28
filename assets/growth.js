@@ -133,7 +133,7 @@ function drawHobbies(){
 
 function title(){
   const name=st.name.trim();
-  $('#title').textContent=name?`${name}, ты растёшь!`:'Я расту';
+  $('#title').textContent=name?`${name}, ты умничка!`:'Я умничка';
   $('.hero').classList.toggle('named',Boolean(name));
 }
 function render(){
