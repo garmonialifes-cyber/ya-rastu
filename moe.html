@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900;1000&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/growth.css?v=8">
+<link rel="stylesheet" href="assets/growth.css?v=9">
 </head>
 <body data-view="quiz">
 <main class="wrap">
@@ -38,6 +38,8 @@
     <button type="button" data-view="week">📅 Моя неделя</button>
     <button type="button" data-view="wheel">🎡 Моё колесо</button>
   </nav>
+
+  <section class="sync" id="sync"></section>
 
   <section class="card" data-panel="quiz" id="quiz">
     <h2><span aria-hidden="true">🤔</span> Что ты сделаешь на самом деле?</h2>
@@ -102,7 +104,7 @@
 </main>
 <div id="cheer" role="status"></div>
 
-<script src="assets/questions.js?v=8"></script>
+<script src="assets/questions.js?v=9"></script>
 <script>
 const AREAS=[
  {id:'care',ic:'🪞',t:'Уход за собой',c:'#ff4896',s:['Принимаю душ каждый день и сама мою волосы','Расчёсываюсь и делаю хвост или косу','Чищу зубы утром и вечером','Слежу за ногтями и меняю бельё','Выбираю одежду по погоде и готовлю с вечера','Знаю, как меняется тело и что такое месячные','Ложусь вовремя и высыпаюсь','Своё полотенце и расчёску никому не даю','Завтракаю и пью воду','Ухаживаю за лицом: умываюсь утром и вечером']},
@@ -132,9 +134,11 @@ const PHRASES=[
 const LADDER=true;
 const MINE={"5": {"q": "Ты уронила мяч на выступлении.", "o": ["Расстроюсь и доделаю кое-как", "Подниму и продолжу с улыбкой", "Доделаю, но буду думать об этом весь день"], "h": "Ошибка длится секунду, а впереди всё остальное выступление.", "t": "5 раз отработать на тренировке, как продолжать после потери.", "x": "А если это самые важные соревнования?"}};
 const KEY='yarastu-moe-v1';
+const SYNC=true;
 const initialState=()=>({name:'',skills:{},hobbies:{'Художественная гимнастика':2,'Коньки':2,'Поделки':2},tab:'gym',goals:[],rewards:{}});
 </script>
-<script src="assets/growth.js?v=8"></script>
-<script src="assets/think.js?v=8"></script>
+<script src="assets/growth.js?v=9"></script>
+<script src="assets/think.js?v=9"></script>
+<script src="assets/sync.js?v=9"></script>
 </body>
 </html>

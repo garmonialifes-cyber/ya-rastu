@@ -1,7 +1,7 @@
 let st=initialState();
 const personal=Boolean(st.goals);
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}window.onSave?.()};
 const fromLink=new URLSearchParams(location.search).get('imya');
 if(fromLink&&!st.name){st.name=fromLink.slice(0,30);save()}
 const $=s=>document.querySelector(s);
@@ -273,7 +273,7 @@ $('#areas').addEventListener('click',e=>{
 $('#name').addEventListener('input',e=>{st.name=e.target.value;save();title()});
 $('#print').onclick=()=>print();
 $('#reset').onclick=()=>{
-  if(!confirm('Стереть все ответы и отметки на этом устройстве?'))return;
+  if(!confirm(window.resetText||'Стереть все ответы и отметки на этом устройстве?'))return;
   st=initialState();
   prepare();save();render();
   $('#cheer').textContent='';

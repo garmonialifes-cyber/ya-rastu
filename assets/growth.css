@@ -331,3 +331,23 @@ body[data-view=quiz] [data-panel]:not([data-panel=quiz]),body[data-view=week] [d
   .mark{min-height:29px;font-size:12px;min-width:77px;box-shadow:none}
   .reward input{font-size:13px}
 }
+
+/* Сохранение на сервере */
+.sync{max-width:680px;margin:0 auto 10px;text-align:center}
+.sync:empty{display:none}
+.sync details,.sync details:first-child{margin:0;border:0;background:#fff;border-radius:20px;text-align:left}
+.sync summary{display:flex;align-items:center;gap:10px;padding:8px 16px;font-weight:900;font-size:15px}
+.sync summary span:first-child{flex:1}
+.sync summary::after{float:none}
+.sync-more{color:var(--purple);white-space:nowrap}
+.sync-box{padding:0 16px 8px}
+.sync-title{font-weight:900;margin:0 0 8px}
+.sync-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.sync .act{min-height:46px;padding:6px 18px;margin:0}
+.sync-quiet{min-height:44px;padding:6px 14px;border-radius:99px;border:2px solid #e8dcff;background:#fff;font-weight:800;font-size:15px;color:var(--soft)}
+.consent{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border-radius:18px;padding:13px 15px;margin:0 0 10px;font-weight:800;line-height:1.4}
+.consent input{width:24px;height:24px;flex:none;accent-color:var(--purple)}
+.sync .act:disabled{opacity:.45;cursor:default}
+.sync-status{font-weight:800;font-size:14px;color:var(--soft);margin:8px 0 0}
+.sync-status:empty{display:none}
+@media print{.sync{display:none}}
