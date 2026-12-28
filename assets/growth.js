@@ -11,7 +11,7 @@ const skillText=id=>{const[k,i]=id.split('.'),a=AREAS.find(x=>x.id===k);return a
 const ladder=typeof LADDER!=='undefined';
 const STEPS=[['🌱','Ещё не пробовала'],['🤝','Делаю с помощью'],['🔔','Делаю, если напомнят'],['⭐','Делаю сама'],['👑','Могу научить другую']];
 // старые отметки «учусь» и «умею» переносятся на ступеньки один раз
-const prepare=()=>{if(ladder&&!st.steps){st.steps={};for(const[k,v]of Object.entries(st.skills))st.steps[k]=v===2?4:2}};
+const prepare=()=>{st.quiz||={};if(ladder&&!st.steps){st.steps={};for(const[k,v]of Object.entries(st.skills))st.steps[k]=v===2?4:2}};
 prepare();
 const marks=()=>ladder?st.steps:st.skills;
 const isCan=v=>ladder?v>=4:v===2;
@@ -147,13 +147,32 @@ function drawHobbies(){
   }).join('');
 }
 
+function drawQuiz(){
+  if(typeof SITUATIONS==='undefined')return;
+  const all=Object.values(st.quiz);
+  $('#score').textContent=`Отвечено ${all.filter(x=>x.a!==undefined).length} из ${SITUATIONS.length} · заданий сделано ${all.filter(x=>x.done).length}`;
+  $('#situations').innerHTML=SITUATIONS.map(([q,options,tip,task],i)=>{
+    const mine=st.quiz[i]||{};
+    return `<div class="sit">
+      <h3>${i+1}. ${nb(q)}</h3>
+      <div class="opts" role="group" aria-label="${q}">${[...options,'Не знаю'].map((o,k)=>
+        `<button type="button" class="opt" data-quiz="${i}" data-opt="${k}" aria-pressed="${mine.a===k}">${nb(o)}</button>`).join('')}</div>
+      ${mine.a===undefined?'':`<div class="tip">
+        <p>${mine.a===options.length?'Здорово, что честно! ':''}💡 ${nb(tip)}</p>
+        <p><b>Задание:</b> ${nb(task)}</p>
+        <button type="button" class="task" data-task="${i}" aria-pressed="${!!mine.done}">${mine.done?'✓ Сделала':'Отметить: сделала'}</button>
+      </div>`}
+    </div>`;
+  }).join('');
+}
+
 function title(){
   const name=st.name.trim();
   $('#title').textContent=name?`${name}, ты умничка!`:'Я умничка';
   $('.hero').classList.toggle('named',Boolean(name));
 }
 function render(){
-  drawWheel();drawLegend();drawAreas();drawSummary();drawHobbies();title();
+  drawWheel();drawLegend();drawAreas();drawSummary();drawQuiz();drawHobbies();title();
   $('#name').value=st.name;
 }
 function pick(id,go){
@@ -253,6 +272,19 @@ document.addEventListener('click',e=>{
     ($('#goals .del')||$(`.pickg[data-goal="${data.del}"]`)||$('#chart-heading')).focus();
   }
   if(data.g)toggleDay(target);
+  if(data.quiz){
+    st.quiz[data.quiz]={...st.quiz[data.quiz],a:+data.opt};
+    save();drawQuiz();
+    $(`.opt[data-quiz="${data.quiz}"][data-opt="${data.opt}"]`).focus({preventScroll:true});
+  }
+  if(data.task){
+    const item=st.quiz[data.task];
+    item.done=!item.done;
+    save();drawQuiz();
+    const next=$(`.task[data-task="${data.task}"]`);
+    next.focus({preventScroll:true});
+    if(item.done)celebrate(next,'🎉 Задание выполнено!');
+  }
   if(data.h){
     st.hobbies[data.h]=((st.hobbies[data.h]||0)+1)%3;
     save();drawHobbies();
