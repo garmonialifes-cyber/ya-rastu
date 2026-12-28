@@ -3,3 +3,7 @@
 !index.html
 !icon.png
 !moe.html
+!assets/
+!assets/*.webp
+!assets/growth.css
+!assets/growth.js
